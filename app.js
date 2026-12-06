@@ -1,6 +1,10 @@
 // Load settings from .env
 require('dotenv').config();
 
+// Connect to the database
+const connectDB = require('./config/db');
+connectDB();
+
 // Create the Express app
 const express = require('express');
 const app = express();
