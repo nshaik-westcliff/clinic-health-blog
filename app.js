@@ -32,12 +32,16 @@ app.use('/vendor/jquery', express.static(path.join(__dirname, 'node_modules/jque
 const session = require('express-session');
 const { MongoStore } = require('connect-mongo'); // this package exports MongoStore by name
 
+// Kept on app.locals so the Jest tests can close it (it holds its own DB client)
+const sessionStore = MongoStore.create({ mongoUrl: process.env.MONGODB_URI });
+app.locals.sessionStore = sessionStore;
+
 app.use(
   session({
     secret: process.env.SESSION_SECRET, // random string from .env, never in code
     resave: false,
     saveUninitialized: false, // only create a session once someone logs in
-    store: MongoStore.create({ mongoUrl: process.env.MONGODB_URI }),
+    store: sessionStore,
     cookie: {
       httpOnly: true, // JavaScript in the browser cannot read the cookie
       maxAge: 1000 * 60 * 60 * 24 // 1 day

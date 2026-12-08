@@ -1,63 +1,74 @@
-// Unit / route tests. Run with: npm test
-// (app.js exports the Express app without starting a server, so supertest
+// Unit / route tests with Jest + SuperTest. Run with: npm test
+// (app.js exports the Express app without starting a server, so SuperTest
 //  can send fake requests to it. MongoDB must be running for the page tests.)
+
+// Jest's sandbox cannot run the dynamic import('os') the MongoDB driver uses
+// to load its runtime adapter; the driver then silently sends empty client
+// metadata and the server refuses the connection ("Missing required
+// sub-document 'driver'"). Mocking that one module to use require('os')
+// keeps the app code unchanged. (jest.mock is hoisted above the requires.)
+jest.mock('mongodb/lib/runtime_adapters', () => ({
+  ALLOWED_DRIVER_REQUIRE_PROPERTY_NAME: 'allowedDriverRequire',
+  resolveRuntimeAdapters: async () => ({ os: require('os') })
+}));
+
 const request = require('supertest');
-const { expect } = require('chai');
 const mongoose = require('mongoose');
 const app = require('../app');
 const Post = require('../models/Post');
 const User = require('../models/User');
 
-describe('Clinic Health Blog', function () {
-  // The first request is slow (database connect + view compile), so allow 10s
-  this.timeout(10000);
+// The first request is slow (database connect + view compile), so allow 15s
+jest.setTimeout(15000);
 
+describe('Clinic Health Blog', () => {
   // Give MongoDB time to connect before the first test
-  before(async function () {
-    this.timeout(15000);
+  beforeAll(async () => {
     await mongoose.connection.asPromise();
   });
 
-  // Close the database connection so mocha can finish cleanly
-  after(async function () {
+  // Close every open connection so Jest can exit cleanly:
+  // the session store holds its own MongoDB client, then Mongoose itself.
+  afterAll(async () => {
+    await app.locals.sessionStore.close();
     await mongoose.disconnect();
   });
 
-  describe('Pages', function () {
-    it('GET / returns 200', async function () {
+  describe('Pages', () => {
+    test('GET / returns 200', async () => {
       const res = await request(app).get('/');
-      expect(res.status).to.equal(200);
+      expect(res.status).toBe(200);
     });
 
-    it('GET /blog returns 200', async function () {
+    test('GET /blog returns 200', async () => {
       const res = await request(app).get('/blog');
-      expect(res.status).to.equal(200);
+      expect(res.status).toBe(200);
     });
 
-    it('GET /posts/<invalid id> returns 404', async function () {
+    test('GET /posts/<invalid id> returns 404', async () => {
       const res = await request(app).get('/posts/not-a-real-id');
-      expect(res.status).to.equal(404);
+      expect(res.status).toBe(404);
     });
 
-    it('GET /posts/new redirects to /login when logged out', async function () {
+    test('GET /posts/new redirects to /login when logged out', async () => {
       const res = await request(app).get('/posts/new');
-      expect(res.status).to.equal(302);
-      expect(res.headers.location).to.include('/login');
+      expect(res.status).toBe(302);
+      expect(res.headers.location).toContain('/login');
     });
 
-    it('GET /about returns 200', async function () {
+    test('GET /about returns 200', async () => {
       const res = await request(app).get('/about');
-      expect(res.status).to.equal(200);
+      expect(res.status).toBe(200);
     });
 
-    it('GET /blog?q=flu returns 200', async function () {
+    test('GET /blog?q=flu returns 200', async () => {
       const res = await request(app).get('/blog?q=flu');
-      expect(res.status).to.equal(200);
+      expect(res.status).toBe(200);
     });
   });
 
-  describe('Post model', function () {
-    it('rejects an invalid category', async function () {
+  describe('Post model', () => {
+    test('rejects an invalid category', async () => {
       const post = new Post({ title: 'Test', category: 'Not A Category', content: 'Hello world' });
       let err = null;
       try {
@@ -65,11 +76,11 @@ describe('Clinic Health Blog', function () {
       } catch (e) {
         err = e;
       }
-      expect(err).to.exist;
-      expect(err.errors.category).to.exist;
+      expect(err).not.toBeNull();
+      expect(err.errors.category).toBeDefined();
     });
 
-    it('accepts an optional imageUrl', async function () {
+    test('accepts an optional imageUrl', async () => {
       const post = new Post({
         title: 'Test',
         category: 'Health Tip',
@@ -77,11 +88,11 @@ describe('Clinic Health Blog', function () {
         imageUrl: '/images/posts/water.jpg'
       });
       await post.validate(); // should NOT throw
-      expect(post.imageUrl).to.equal('/images/posts/water.jpg');
+      expect(post.imageUrl).toBe('/images/posts/water.jpg');
     });
   });
 
-  describe('Edit/Delete authorization', function () {
+  describe('Edit/Delete authorization', () => {
     // One user owns a post; a second user (and a logged-out visitor) try to delete it
     const stamp = Date.now();
     const ownerEmail = `owner-${stamp}@example.com`;
@@ -89,7 +100,7 @@ describe('Clinic Health Blog', function () {
     const password = 'testpassword123';
     let post;
 
-    before(async function () {
+    beforeAll(async () => {
       const owner = new User({ fullName: 'Owner User', email: ownerEmail });
       await owner.setPassword(password);
       await owner.save();
@@ -101,18 +112,18 @@ describe('Clinic Health Blog', function () {
       });
     });
 
-    after(async function () {
+    afterAll(async () => {
       await Post.deleteOne({ _id: post._id });
       await User.deleteMany({ email: { $in: [ownerEmail, otherEmail] } });
     });
 
-    it('POST /posts/<id>/delete when logged out redirects to /login', async function () {
+    test('POST /posts/<id>/delete when logged out redirects to /login', async () => {
       const res = await request(app).post(`/posts/${post._id}/delete`);
-      expect(res.status).to.equal(302);
-      expect(res.headers.location).to.include('/login');
+      expect(res.status).toBe(302);
+      expect(res.headers.location).toContain('/login');
     });
 
-    it("a different logged-in user gets 403 deleting someone else's post", async function () {
+    test("a different logged-in user gets 403 deleting someone else's post", async () => {
       // agent keeps the session cookie between requests
       const agent = request.agent(app);
       await agent.post('/signup').type('form').send({
@@ -123,24 +134,24 @@ describe('Clinic Health Blog', function () {
         staffCode: process.env.STAFF_CODE
       });
       const res = await agent.post(`/posts/${post._id}/delete`);
-      expect(res.status).to.equal(403);
+      expect(res.status).toBe(403);
       // and the post is still there
       const stillThere = await Post.findById(post._id);
-      expect(stillThere).to.exist;
+      expect(stillThere).not.toBeNull();
     });
   });
 
-  describe('Authentication', function () {
+  describe('Authentication', () => {
     // Unique email so repeated test runs never collide with real data
     const email = `test-user-${Date.now()}@example.com`;
     const password = 'testpassword123';
 
     // Remove the account this suite created
-    after(async function () {
+    afterAll(async () => {
       await User.deleteOne({ email });
     });
 
-    it('signs up successfully with the correct staff code', async function () {
+    test('signs up successfully with the correct staff code', async () => {
       const res = await request(app).post('/signup').type('form').send({
         fullName: 'Test User',
         email,
@@ -148,11 +159,11 @@ describe('Clinic Health Blog', function () {
         confirmPassword: password,
         staffCode: process.env.STAFF_CODE
       });
-      expect(res.status).to.equal(302); // redirect home = success
-      expect(res.headers.location).to.equal('/');
+      expect(res.status).toBe(302); // redirect home = success
+      expect(res.headers.location).toBe('/');
     });
 
-    it('rejects signup with a wrong staff code', async function () {
+    test('rejects signup with a wrong staff code', async () => {
       const res = await request(app).post('/signup').type('form').send({
         fullName: 'Another User',
         email: `wrong-code-${email}`,
@@ -160,24 +171,24 @@ describe('Clinic Health Blog', function () {
         confirmPassword: password,
         staffCode: 'DEFINITELY-WRONG'
       });
-      expect(res.status).to.equal(422);
-      expect(res.text).to.include('Invalid staff registration code.');
+      expect(res.status).toBe(422);
+      expect(res.text).toContain('Invalid staff registration code.');
     });
 
-    it('logs in with the new account', async function () {
+    test('logs in with the new account', async () => {
       const res = await request(app).post('/login').type('form').send({ email, password });
-      expect(res.status).to.equal(302);
-      expect(res.headers.location).to.equal('/'); // a failed login would go to /login
+      expect(res.status).toBe(302);
+      expect(res.headers.location).toBe('/'); // a failed login would go to /login
     });
   });
 
-  describe('API', function () {
-    it('GET /api/posts returns JSON with a posts array', async function () {
+  describe('API', () => {
+    test('GET /api/posts returns JSON with a posts array', async () => {
       const res = await request(app).get('/api/posts');
-      expect(res.status).to.equal(200);
-      expect(res.headers['content-type']).to.include('application/json');
-      expect(res.body.posts).to.be.an('array');
-      expect(res.body).to.have.property('hasMore');
+      expect(res.status).toBe(200);
+      expect(res.headers['content-type']).toContain('application/json');
+      expect(Array.isArray(res.body.posts)).toBe(true);
+      expect(res.body).toHaveProperty('hasMore');
     });
   });
 });

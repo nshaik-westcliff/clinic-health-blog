@@ -2,7 +2,7 @@
 
 The website and blog ("Clinic Health Blog") of Willow Creek Clinic, a
 fictional neighborhood practice: staff post health tips and announcements,
-and visitors can read them. Built for WEB 802 (Module 3 project).
+and visitors can read them. Built for WEB 802 (Module 4 project).
 
 ## Features
 
@@ -32,7 +32,7 @@ and visitors can read them. Built for WEB 802 (Module 3 project).
   page when there is no network, and the site can be installed
 - **HTTPS** — runs over HTTPS when self-signed certificates are present
   (falls back to plain HTTP otherwise)
-- **Unit tests** — mocha + chai + supertest
+- **Unit tests** — Jest + SuperTest (route tests with `request(app)`, model validation tests)
 
 ## Tech stack
 
