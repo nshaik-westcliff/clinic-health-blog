@@ -1,0 +1,9 @@
+//- Styled 404 page: shown for missing posts and for any unknown URL.
+extends layouts/layout
+
+block content
+  .error-page.text-center.py-5
+    h1.error-code 404
+    h2.mb-3 Page Not Found
+    p.text-muted Sorry, we couldn't find the page or post you were looking for.
+    a.btn.btn-primary(href='/') Back to Home

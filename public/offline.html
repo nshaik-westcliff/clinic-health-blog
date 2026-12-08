@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<!-- Offline page: served by the service worker (sw.js) when the network is down.
+     It is plain HTML (not Pug) because the server cannot render anything offline. -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Offline | Clinic Health Blog</title>
+  <style>
+    /* Minimal inline styles using the site colors (external CSS may not be cached) */
+    body {
+      font-family: 'Poppins', Arial, sans-serif;
+      background: #ffffff;
+      color: #2b2c4a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      margin: 0;
+      text-align: center;
+      padding: 1rem;
+    }
+    h1 { color: #5355a9; }
+    a {
+      display: inline-block;
+      margin-top: 1rem;
+      padding: 0.5rem 1.25rem;
+      background: #5355a9;
+      color: #fff;
+      text-decoration: none;
+      border-radius: 6px;
+    }
+  </style>
+</head>
+<body>
+  <div>
+    <h1>You're Offline</h1>
+    <p>It looks like you've lost your internet connection.<br>Please reconnect and try again.</p>
+    <a href="/">Try Again</a>
+  </div>
+</body>
+</html>

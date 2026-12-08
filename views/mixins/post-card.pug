@@ -1,0 +1,11 @@
+//- Reusable Bootstrap card for one post (used on Home and Blog).
+//- public/js/main.js builds the SAME markup when "Load More" appends cards —
+//- if you change this, change buildCard() there too.
+mixin postCard(post)
+  .col-md-4.mb-4
+    .card.h-100
+      .card-img-placeholder= post.category
+      .card-body.d-flex.flex-column
+        h5.card-title= post.title
+        p.card-text= post.content.length > 100 ? post.content.substring(0, 100) + '...' : post.content
+        a.btn.btn-primary.mt-auto.align-self-start(href='/posts/' + post._id) Read More

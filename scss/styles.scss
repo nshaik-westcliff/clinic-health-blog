@@ -70,3 +70,40 @@ h1, h2, h3 { color: $text-dark; }
   justify-content: center;
   font-weight: 600;
 }
+
+// Breadcrumbs (Read More page, Staff Login, New Post)
+.breadcrumb {
+  background: $footer-bg;
+  a { color: $primary; }
+}
+
+// Read More page
+.post-detail {
+  .post-meta { font-size: 0.9rem; }
+  .post-content {
+    white-space: pre-line; // keep the author's line breaks
+    line-height: 1.7;
+  }
+}
+
+// 404 / 500 error pages
+.error-page .error-code {
+  font-size: 5rem;
+  font-weight: 600;
+  color: $primary;
+}
+
+// Staff Access (login/signup cards)
+.auth-card .card-title {
+  color: $primary;
+  font-weight: 600;
+}
+
+// Forms (login, signup, new post): highlight focused fields in the site color
+.form-control:focus {
+  border-color: $primary;
+  box-shadow: 0 0 0 0.2rem rgba($primary, 0.25);
+}
+
+// Greeting text in the navbar
+.site-header .navbar-text { color: #fff; }

@@ -1,0 +1,61 @@
+//- Staff Access page: Sign In and Sign Up side by side (stacked on mobile).
+//- "errors" is a list of validation problems, "values" refills the Sign Up
+//- fields after a failed attempt (passwords are never sent back).
+extends layouts/layout
+
+block content
+  //- Breadcrumb: Home > Staff Login (from wireframe)
+  nav(aria-label='breadcrumb')
+    ol.breadcrumb
+      li.breadcrumb-item: a(href='/') Home
+      li.breadcrumb-item.active(aria-current='page') Staff Login
+
+  h1.mb-4 Staff Access
+
+  //- Validation errors from the server, shown above the forms
+  if errors && errors.length
+    .alert.alert-danger
+      ul.mb-0
+        each err in errors
+          li= err.msg
+
+  .row
+    //- ---------- Sign In card ----------
+    .col-md-6.mb-4
+      .card.h-100.auth-card
+        .card-body
+          h4.card-title.mb-3 Sign In
+          form(action='/login', method='POST')
+            .form-group
+              label(for='loginEmail') Email
+              input#loginEmail.form-control(type='email', name='email', required)
+            .form-group
+              label(for='loginPassword') Password
+              input#loginPassword.form-control(type='password', name='password', required)
+            button.btn.btn-primary.btn-block(type='submit') SIGN IN
+          //- Placeholder link for now (no reset flow yet)
+          p.mt-3.mb-0: a.small(href='#') Forgot Password?
+
+    //- ---------- Sign Up card ----------
+    .col-md-6.mb-4
+      .card.h-100.auth-card
+        .card-body
+          h4.card-title.mb-3 Sign Up
+          form(action='/signup', method='POST')
+            .form-group
+              label(for='signupName') Full Name
+              input#signupName.form-control(type='text', name='fullName', value=values.fullName || '', required)
+            .form-group
+              label(for='signupEmail') Email
+              input#signupEmail.form-control(type='email', name='email', value=values.email || '', required)
+            .form-group
+              label(for='signupPassword') Password
+              input#signupPassword.form-control(type='password', name='password', minlength='8', required)
+            .form-group
+              label(for='signupConfirm') Confirm Password
+              input#signupConfirm.form-control(type='password', name='confirmPassword', required)
+            .form-group
+              label(for='signupCode') Staff Code
+              input#signupCode.form-control(type='password', name='staffCode', required)
+              small.form-text.text-muted Ask the clinic admin for the registration code.
+            button.btn.btn-primary.btn-block(type='submit') SIGN UP

@@ -1,0 +1,14 @@
+//- Flash messages (one-time messages stored in the session, e.g. "Post published!")
+//- successMessages / errorMessages are set for every view in app.js
+if successMessages && successMessages.length
+  each msg in successMessages
+    .alert.alert-success.alert-dismissible.fade.show(role='alert')
+      = msg
+      button.close(type='button', data-dismiss='alert', aria-label='Close')
+        span(aria-hidden='true') &times;
+if errorMessages && errorMessages.length
+  each msg in errorMessages
+    .alert.alert-danger.alert-dismissible.fade.show(role='alert')
+      = msg
+      button.close(type='button', data-dismiss='alert', aria-label='Close')
+        span(aria-hidden='true') &times;

@@ -1,0 +1,9 @@
+//- Generic 500 page: shown by the error handler in app.js when something breaks.
+extends layouts/layout
+
+block content
+  .error-page.text-center.py-5
+    h1.error-code 500
+    h2.mb-3 Something Went Wrong
+    p.text-muted An unexpected error occurred. Please try again later.
+    a.btn.btn-primary(href='/') Back to Home

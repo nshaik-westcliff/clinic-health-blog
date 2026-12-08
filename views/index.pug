@@ -1,30 +1,33 @@
+//- Home page: latest 6 posts with category filter and Ajax "Load More".
 extends layouts/layout
+include mixins/post-card
 
 block content
   h1.mb-2 Latest Health Tips
 
-  //- Category filter (from wireframe)
+  //- Category filter (from wireframe). Spacing comes from the mr-1/mx-1
+  //- margins — plain-text spaces at the end of Pug lines get trimmed away.
   p.filter-links
-    | Filter: 
+    span.mr-1 Filter:
     a(href='/', class=!category ? 'active' : '') All
-    |  | 
+    span.mx-1 |
     a(href='/?category=Health Tip', class=category === 'Health Tip' ? 'active' : '') Health Tips
-    |  | 
+    span.mx-1 |
     a(href='/?category=Announcement', class=category === 'Announcement' ? 'active' : '') Announcements
 
-  //- Post cards
+  //- Post cards (#postList is where main.js appends more cards)
   .row#postList
     if posts.length
       each post in posts
-        .col-md-4.mb-4
-          .card.h-100
-            .card-img-placeholder= post.category
-            .card-body.d-flex.flex-column
-              h5.card-title= post.title
-              p.card-text= post.content.length > 100 ? post.content.substring(0, 100) + '...' : post.content
-              a.btn.btn-primary.mt-auto.align-self-start(href='/posts/' + post._id) Read More
+        +postCard(post)
     else
       p No posts yet.
 
+  //- Load More: main.js reads data-skip/data-category to ask /api/posts for the next page
   .text-right
-    button#loadMore.btn.btn-outline-primary(type='button') Load More
+    button#loadMore.btn.btn-outline-primary(
+      type='button',
+      data-skip=posts.length,
+      data-category=category || '',
+      style=hasMore ? '' : 'display:none'
+    ) Load More

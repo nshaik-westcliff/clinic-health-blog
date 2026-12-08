@@ -1,8 +1,12 @@
+//- Shared layout: every page extends this file.
 doctype html
 html(lang='en')
   head
     meta(charset='utf-8')
     meta(name='viewport', content='width=device-width, initial-scale=1')
+    //- PWA: manifest + theme color (used when the app is installed)
+    meta(name='theme-color', content='#5355a9')
+    link(rel='manifest', href='/manifest.json')
     title #{title} | Clinic Health Blog
     link(rel='preconnect', href='https://fonts.googleapis.com')
     link(rel='stylesheet', href='https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap')
@@ -11,8 +15,12 @@ html(lang='en')
   body
     include ../partials/header
     main.container.my-4
+      //- One-time success/error messages (e.g. after login or publishing a post)
+      include ../partials/flash
       block content
     include ../partials/footer
     script(src='/vendor/jquery/jquery.min.js')
     script(src='/vendor/bootstrap/js/bootstrap.bundle.min.js')
+    //- Our site JS: Load More button + service worker registration
+    script(src='/js/main.js')
     block scripts

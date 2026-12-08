@@ -1,0 +1,30 @@
+//- Blog page: all posts newest first (6 at a time, more via Ajax "Load More").
+extends layouts/layout
+include mixins/post-card
+
+block content
+  h1.mb-2 Blog
+
+  //- Same category filter as the home page (spacing via margins, see index.pug)
+  p.filter-links
+    span.mr-1 Filter:
+    a(href='/blog', class=!category ? 'active' : '') All
+    span.mx-1 |
+    a(href='/blog?category=Health Tip', class=category === 'Health Tip' ? 'active' : '') Health Tips
+    span.mx-1 |
+    a(href='/blog?category=Announcement', class=category === 'Announcement' ? 'active' : '') Announcements
+
+  .row#postList
+    if posts.length
+      each post in posts
+        +postCard(post)
+    else
+      p No posts yet.
+
+  .text-right
+    button#loadMore.btn.btn-outline-primary(
+      type='button',
+      data-skip=posts.length,
+      data-category=category || '',
+      style=hasMore ? '' : 'display:none'
+    ) Load More
