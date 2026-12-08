@@ -6,6 +6,9 @@ const path = require('path');
 const connectDB = require('./config/db');
 connectDB();
 
+// Models
+const Post = require('./models/Post');
+
 // Create the Express app
 const express = require('express');
 const app = express();
@@ -19,9 +22,14 @@ app.use(express.static(path.join(__dirname, 'public')));
 app.use('/vendor/bootstrap', express.static(path.join(__dirname, 'node_modules/bootstrap/dist')));
 app.use('/vendor/jquery', express.static(path.join(__dirname, 'node_modules/jquery/dist')));
 
-// Home route (test)
-app.get('/', (req, res) => {
-  res.render('index', { title: 'Home' });
+// Home page: latest posts, with optional category filter
+app.get('/', async (req, res) => {
+  const categories = ['Health Tip', 'Announcement'];
+  const category = categories.includes(req.query.category) ? req.query.category : null;
+  const filter = category ? { category } : {};
+
+  const posts = await Post.find(filter).sort({ createdAt: -1 }).limit(6);
+  res.render('index', { title: 'Home', posts, category });
 });
 
 // Start the server

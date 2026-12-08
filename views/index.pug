@@ -1,5 +1,30 @@
 extends layouts/layout
 
 block content
-  h1 Latest Health Tips
-  p Welcome to the Clinic Health Blog.
+  h1.mb-2 Latest Health Tips
+
+  //- Category filter (from wireframe)
+  p.filter-links
+    | Filter: 
+    a(href='/', class=!category ? 'active' : '') All
+    |  | 
+    a(href='/?category=Health Tip', class=category === 'Health Tip' ? 'active' : '') Health Tips
+    |  | 
+    a(href='/?category=Announcement', class=category === 'Announcement' ? 'active' : '') Announcements
+
+  //- Post cards
+  .row#postList
+    if posts.length
+      each post in posts
+        .col-md-4.mb-4
+          .card.h-100
+            .card-img-placeholder= post.category
+            .card-body.d-flex.flex-column
+              h5.card-title= post.title
+              p.card-text= post.content.length > 100 ? post.content.substring(0, 100) + '...' : post.content
+              a.btn.btn-primary.mt-auto.align-self-start(href='/posts/' + post._id) Read More
+    else
+      p No posts yet.
+
+  .text-right
+    button#loadMore.btn.btn-outline-primary(type='button') Load More
