@@ -1,13 +1,22 @@
-# Clinic Health Blog
+# Clinic Health Blog — Willow Creek Clinic
 
-A blog for our clinic where staff post health tips and announcements, and
-visitors can read them. Built for WEB 802 (Module 3 project).
+The website and blog ("Clinic Health Blog") of Willow Creek Clinic, a
+fictional neighborhood practice: staff post health tips and announcements,
+and visitors can read them. Built for WEB 802 (Module 3 project).
 
 ## Features
 
-- **Home page** — latest 6 posts as cards, with a category filter
-  (All | Health Tips | Announcements)
-- **Blog page** — all posts, newest first, same cards and filter
+- **Home page** — hero banner, latest 6 posts as cards with a category filter
+  (All | Health Tips | Announcements), and a "Why trust us" strip
+- **Blog page** — all posts, newest first, same cards and filter, plus a
+  text search box (`/blog?q=...`) that works together with the filter
+- **About page** — clinic mission, team cards, opening hours
+- **Post images** — posts can have a photo (free-licence Pexels photos, see
+  `public/images/CREDITS.md`); staff can upload their own (jpg/png/webp, max 2 MB)
+- **Edit & delete** — only a post's author can edit or delete it (others get
+  a styled 403 page); delete is confirmed with a Bootstrap modal
+- **Demo data** — `npm run seed` creates 2 demo staff users and 12 realistic
+  posts (add `-- --reset` to wipe posts/users first; never deletes by default)
 - **Read More page** — full post with breadcrumb, date, and author;
   styled 404 page for bad links
 - **Ajax "Load More"** — home and blog fetch the next 6 posts as JSON
@@ -51,10 +60,16 @@ Node.js, Express 5, Pug, MongoDB + Mongoose, Passport
    | `MONGODB_URI` | MongoDB connection string |
    | `SESSION_SECRET` | long random string that signs the session cookie |
    | `STAFF_CODE` | code staff must enter on the Sign Up form |
+   | `SEED_PASSWORD` | password for the demo users created by `npm run seed` |
 
    Never commit `.env` — it is in `.gitignore`.
 
 3. Make sure MongoDB is running (local `mongod` or an Atlas URI in `MONGODB_URI`).
+   Optionally load demo content (2 staff users + 12 posts):
+
+   ```bash
+   npm run seed
+   ```
 
 4. Start the app in development (auto-restarts on changes):
 

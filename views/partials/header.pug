@@ -1,21 +1,32 @@
-//- Navbar. "user" is set in app.js for every view (null when logged out).
+//- Navbar: white background, dark links, purple on hover/active.
+//- "user" is set in app.js for every view (null when logged out).
 header.site-header
-  nav.navbar.navbar-expand-md.navbar-dark.container
-    a.navbar-brand(href='/') Clinic Health Blog
-    button.navbar-toggler(type='button', data-toggle='collapse', data-target='#mainNav')
+  nav.navbar.navbar-expand-md.navbar-light.container
+    a.navbar-brand.d-flex.align-items-center(href='/', aria-label='Clinic Health Blog home')
+      img.brand-mark.mr-2(src='/images/logo-mark.svg', alt='', width='34', height='34')
+      //- Two-line brand: the blog is the main brand, the clinic is secondary
+      span.brand-text
+        span.brand-name Clinic Health Blog
+        small.brand-tag by Willow Creek Clinic
+    button.navbar-toggler(type='button', data-toggle='collapse', data-target='#mainNav',
+      aria-controls='mainNav', aria-expanded='false', aria-label='Toggle navigation')
       span.navbar-toggler-icon
     #mainNav.collapse.navbar-collapse
       ul.navbar-nav.ml-auto.align-items-md-center
         li.nav-item: a.nav-link(href='/') Home
         li.nav-item: a.nav-link(href='/blog') Blog
+        li.nav-item: a.nav-link(href='/about') About
         li.nav-item: a.nav-link(href='/contact') Contact
         if user
           //- Logged in: staff links + greeting + logout
           li.nav-item: a.nav-link(href='/posts/new') New Post
-          li.nav-item: span.navbar-text.mx-md-2 Hi, #{user.fullName.split(' ')[0]}
-          li.nav-item
+          li.nav-item: span.navbar-text.mx-md-2 Hi, #{firstName(user.fullName)}
+          li.nav-item.mr-md-2
             //- Logout must be a POST (it changes state), so it is a tiny form
             form.form-inline(action='/logout', method='POST')
-              button.btn.btn-sm.btn-light(type='submit') Logout
+              button.btn.btn-sm.btn-outline-primary(type='submit') Logout
         else
           li.nav-item: a.nav-link(href='/login') Login
+        //- Small call-to-action, goes to the Contact page
+        li.nav-item.ml-md-2
+          a.btn.btn-primary.btn-sm.btn-book(href='/contact') Book Appointment

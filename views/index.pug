@@ -1,12 +1,24 @@
-//- Home page: latest 6 posts with category filter and Ajax "Load More".
+//- Home page: split hero, featured post, 3-column grid, plain facts strip.
 extends layouts/layout
 include mixins/post-card
 
-block content
-  h1.mb-2 Latest Health Tips
+//- Hero: text left, photo right, light tinted background (no overlay)
+block fullwidth
+  section.hero(role='banner')
+    .container
+      .row.align-items-center
+        .col-lg-6.hero-text
+          h1.hero-title Care for the whole family, close to home
+          p.hero-sub Friendly, plain-language health advice from the team at Willow Creek Clinic.
+          a.btn.btn-primary.btn-lg(href='/blog') Read the Blog
+        .col-lg-6.mt-4.mt-lg-0
+          img.hero-photo(src='/images/hero.jpg', alt='A doctor welcoming patients at the clinic')
 
-  //- Category filter (from wireframe). Spacing comes from the mr-1/mx-1
-  //- margins — plain-text spaces at the end of Pug lines get trimmed away.
+block content
+  h2.mb-2 Latest from the Clinic Health Blog
+
+  //- Category filter. Spacing comes from the mr-1/mx-1 margins —
+  //- plain-text spaces at the end of Pug lines get trimmed away.
   p.filter-links
     span.mr-1 Filter:
     a(href='/', class=!category ? 'active' : '') All
@@ -15,19 +27,52 @@ block content
     span.mx-1 |
     a(href='/?category=Announcement', class=category === 'Announcement' ? 'active' : '') Announcements
 
-  //- Post cards (#postList is where main.js appends more cards)
-  .row#postList
-    if posts.length
-      each post in posts
-        +postCard(post)
-    else
-      p No posts yet.
+  if posts.length
+    //- Featured: the newest post as one large horizontal card (image left)
+    - var featured = posts[0]
+    .card.featured-card.mb-4
+      .row.no-gutters
+        .col-md-5
+          if featured.imageUrl
+            img.featured-img(src=featured.imageUrl, alt='Photo for: ' + featured.title)
+          else
+            .card-img-placeholder.h-100= featured.category
+        .col-md-7
+          .card-body.d-flex.flex-column.h-100
+            div
+              span.badge.badge-category.mr-2= featured.category
+              span.badge.badge-featured Featured
+            h3.card-title.mt-2= featured.title
+            p.card-text= featured.content.length > 220 ? featured.content.substring(0, 220) + '...' : featured.content
+            p.card-meta.text-muted.small.mb-2
+              | #{formatDate(featured.createdAt)} · #{firstName(featured.author && featured.author.fullName)} · #{readingTime(featured.content)} min read
+            a.btn.btn-primary.mt-auto.align-self-start(href='/posts/' + featured._id, aria-label='Read more: ' + featured.title) Read More
 
-  //- Load More: main.js reads data-skip/data-category to ask /api/posts for the next page
+    //- The rest in the usual 3-column grid (#postList is where main.js appends)
+    .row#postList
+      each post in posts.slice(1)
+        +postCard(post)
+  else
+    p No posts yet.
+    .row#postList
+
+  //- Load More: main.js reads the data attributes to ask /api/posts for the next page.
+  //- data-skip counts ALL posts shown so far (featured + grid).
   .text-right
     button#loadMore.btn.btn-outline-primary(
       type='button',
       data-skip=posts.length,
       data-category=category || '',
+      data-q='',
       style=hasMore ? '' : 'display:none'
     ) Load More
+
+  //- Three plain facts about the practice (no icons, just quiet confidence)
+  section.facts-strip.mt-5(aria-label='About the practice')
+    .row.text-center
+      .col-md-4.facts-item
+        h5 Accepting new patients
+      .col-md-4.facts-item
+        h5 Same-week appointments
+      .col-md-4.facts-item
+        h5 Most insurance accepted

@@ -1,0 +1,63 @@
+//- About page: mission, team (initials avatars — no real-people photos), hours.
+extends layouts/layout
+
+block content
+  nav(aria-label='breadcrumb')
+    ol.breadcrumb
+      li.breadcrumb-item: a(href='/') Home
+      li.breadcrumb-item.active(aria-current='page') About Us
+
+  h1.mb-3 About Willow Creek Clinic
+
+  //- Mission
+  section.mb-5
+    p.lead
+      | We are a neighborhood clinic that believes good health starts with good
+      | information. This blog is our way of sharing clear, practical tips and
+      | practice news with the community we serve — written in plain language,
+      | reviewed by our own clinicians, and always free to read.
+
+  //- Meet the team: three staff cards with periwinkle initials avatars
+  section.mb-5(aria-label='Meet the team')
+    h2.mb-4 Meet the team
+    .row
+      .col-md-4.mb-4
+        .card.h-100.team-card.text-center
+          .card-body
+            .avatar-circle(aria-hidden='true') ML
+            h5.card-title.mb-1 Dr. Maya Lee
+            p.text-muted.small.mb-2 Family Physician
+            p.card-text.small Writes most of our prevention and wellness tips, with 12 years in family practice.
+      .col-md-4.mb-4
+        .card.h-100.team-card.text-center
+          .card-body
+            .avatar-circle(aria-hidden='true') SP
+            h5.card-title.mb-1 Nurse Sam Patel
+            p.text-muted.small.mb-2 Registered Nurse
+            p.card-text.small Runs our vaccination clinics and covers seasonal health topics on the blog.
+      .col-md-4.mb-4
+        .card.h-100.team-card.text-center
+          .card-body
+            .avatar-circle(aria-hidden='true') JR
+            h5.card-title.mb-1 Jordan Rivera
+            p.text-muted.small.mb-2 Practice Manager
+            p.card-text.small Posts clinic announcements — opening hours, new services and holiday schedules.
+
+  //- Hours + address
+  section.mb-5
+    h2.mb-3 Visit us
+    .row
+      .col-md-6.mb-3
+        h6 Opening hours
+        ul.list-unstyled.small
+          li Monday – Friday: 8:00am – 6:00pm
+          li Saturday: 9:00am – 1:00pm
+          li Sunday: closed
+      .col-md-6.mb-3
+        h6 Address
+        p.small.mb-0
+          | 123 Wellness Way, Suite 100
+          br
+          | Irvine, CA 92618 (placeholder)
+
+  a.btn.btn-primary(href='/blog') Read the Clinic Health Blog

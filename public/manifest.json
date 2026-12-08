@@ -1,7 +1,7 @@
 {
-  "name": "Clinic Health Blog",
+  "name": "Clinic Health Blog – Willow Creek Clinic",
   "short_name": "Clinic Blog",
-  "description": "Health tips and announcements from our clinic.",
+  "description": "Clinic Health Blog: tips and announcements from the Willow Creek Clinic team.",
   "start_url": "/",
   "display": "standalone",
   "theme_color": "#5355a9",

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Willow Creek Clinic full logo: mark + wordmark.
+     Font falls back gracefully if Poppins is not loaded. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 64" role="img" aria-label="Willow Creek Clinic">
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="#5355a9"/>
+  <path d="M26 12h12v14h14v12H38v14H26V38H12V26h14z" fill="#ffffff"/>
+  <polyline points="14,32 24,32 28,24 33,40 37,30 40,32 50,32"
+            fill="none" stroke="#5355a9" stroke-width="3"
+            stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="74" y="29" font-family="Poppins, Arial, sans-serif" font-size="20"
+        font-weight="600" fill="#2b2c4a">Willow Creek</text>
+  <text x="74" y="53" font-family="Poppins, Arial, sans-serif" font-size="20"
+        font-weight="600" fill="#5355a9">Clinic</text>
+</svg>

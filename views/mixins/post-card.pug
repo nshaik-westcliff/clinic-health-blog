@@ -1,11 +1,18 @@
 //- Reusable Bootstrap card for one post (used on Home and Blog).
 //- public/js/main.js builds the SAME markup when "Load More" appends cards —
 //- if you change this, change buildCard() there too.
+//- Uses helpers from app.js locals: formatDate, firstName, readingTime.
 mixin postCard(post)
   .col-md-4.mb-4
-    .card.h-100
-      .card-img-placeholder= post.category
+    .card.h-100.post-card
+      if post.imageUrl
+        img.card-img-top.post-card-img(src=post.imageUrl, alt='Photo for: ' + post.title)
+      else
+        .card-img-placeholder= post.category
       .card-body.d-flex.flex-column
+        span.badge.badge-category.align-self-start.mb-2= post.category
         h5.card-title= post.title
         p.card-text= post.content.length > 100 ? post.content.substring(0, 100) + '...' : post.content
-        a.btn.btn-primary.mt-auto.align-self-start(href='/posts/' + post._id) Read More
+        p.card-meta.text-muted.small.mb-2
+          | #{formatDate(post.createdAt)} · #{firstName(post.author && post.author.fullName)} · #{readingTime(post.content)} min read
+        a.btn.btn-primary.mt-auto.align-self-start(href='/posts/' + post._id, aria-label='Read more: ' + post.title) Read More

@@ -1,5 +1,6 @@
-//- "Read More" page: one full post.
+//- "Read More" page: one full post, plus related posts and (for the author) edit/delete.
 extends layouts/layout
+include mixins/post-card
 
 block content
   //- Breadcrumb: Home > post title
@@ -9,12 +10,43 @@ block content
       li.breadcrumb-item.active(aria-current='page')= post.title
 
   article.post-detail
-    .card-img-placeholder.mb-3= post.category
+    if post.imageUrl
+      img.post-hero-img.mb-3(src=post.imageUrl, alt='Photo for: ' + post.title)
+    else
+      .card-img-placeholder.mb-3= post.category
+    span.badge.badge-category.mb-2= post.category
     h1.mb-1= post.title
-    //- toLocaleDateString turns the timestamp into e.g. "December 8, 2026"
     p.text-muted.post-meta
-      | Posted on #{post.createdAt.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}
-      | by #{post.author ? post.author.fullName : 'Clinic Staff'}
+      | #{formatDate(post.createdAt)} · #{post.author ? post.author.fullName : 'Clinic Staff'} · #{readingTime(post.content)} min read
     p.post-content= post.content
 
-  a.btn.btn-outline-primary.mt-3(href='/blog') Back to all posts
+  .d-flex.flex-wrap.align-items-center.mt-3
+    a.btn.btn-outline-primary.mr-2.mb-2(href='/blog') Back to all posts
+    //- Edit/Delete only for the post's author (also enforced on the server)
+    if user && post.author && post.author._id.toString() === user._id.toString()
+      a.btn.btn-primary.mr-2.mb-2(href='/posts/' + post._id + '/edit') Edit
+      button.btn.btn-danger.mb-2(type='button', data-toggle='modal', data-target='#deleteModal') Delete
+
+  //- Delete confirmation modal (Bootstrap 4) — no browser confirm()
+  if user && post.author && post.author._id.toString() === user._id.toString()
+    #deleteModal.modal.fade(tabindex='-1', role='dialog', aria-labelledby='deleteModalTitle', aria-hidden='true')
+      .modal-dialog(role='document')
+        .modal-content
+          .modal-header
+            h5#deleteModalTitle.modal-title Delete this post?
+            button.close(type='button', data-dismiss='modal', aria-label='Close')
+              span(aria-hidden='true') &times;
+          .modal-body
+            p.mb-0 “#{post.title}” will be permanently removed. This cannot be undone.
+          .modal-footer
+            button.btn.btn-secondary(type='button', data-dismiss='modal') Cancel
+            form(action='/posts/' + post._id + '/delete', method='POST')
+              button.btn.btn-danger(type='submit') Yes, delete it
+
+  //- Related posts: up to 3 more from the same category
+  if related && related.length
+    section.mt-5(aria-label='Related posts')
+      h3.mb-3 Related posts
+      .row
+        each rel in related
+          +postCard(rel)

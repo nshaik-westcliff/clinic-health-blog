@@ -4,9 +4,14 @@ html(lang='en')
   head
     meta(charset='utf-8')
     meta(name='viewport', content='width=device-width, initial-scale=1')
+    //- Per-page description for search engines (pages pass "description")
+    meta(name='description', content=description || 'Clinic Health Blog: tips and announcements from the Willow Creek Clinic team.')
     //- PWA: manifest + theme color (used when the app is installed)
     meta(name='theme-color', content='#5355a9')
     link(rel='manifest', href='/manifest.json')
+    //- Favicon: SVG for modern browsers, 32px PNG as fallback
+    link(rel='icon', type='image/svg+xml', href='/favicon.svg')
+    link(rel='icon', type='image/png', sizes='32x32', href='/favicon.png')
     title #{title} | Clinic Health Blog
     link(rel='preconnect', href='https://fonts.googleapis.com')
     link(rel='stylesheet', href='https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap')
@@ -14,6 +19,9 @@ html(lang='en')
     link(rel='stylesheet', href='/css/styles.css')
   body
     include ../partials/header
+    //- Full-width block for sections that need to touch the edges (the hero);
+    //- regular page content stays inside the centered container below.
+    block fullwidth
     main.container.my-4
       //- One-time success/error messages (e.g. after login or publishing a post)
       include ../partials/flash

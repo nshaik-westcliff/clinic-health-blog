@@ -4,6 +4,7 @@ const router = express.Router();
 const passport = require('passport');
 const { body, validationResult } = require('express-validator');
 const User = require('../models/User');
+const { firstName } = require('../utils/format'); // skips titles like "Dr." / "Nurse"
 
 // Validation rules for the Sign Up form
 const signupRules = [
@@ -44,7 +45,7 @@ router.post(
     // connect-ensure-login saved the page the user originally wanted (if any)
     const returnTo = req.session.returnTo || '/';
     delete req.session.returnTo;
-    req.flash('success', `Welcome back, ${req.user.fullName.split(' ')[0]}!`);
+    req.flash('success', `Welcome back, ${firstName(req.user.fullName)}!`);
     res.redirect(returnTo);
   }
 );
@@ -69,7 +70,7 @@ router.post('/signup', signupRules, async (req, res, next) => {
     // Log the new user in right away
     req.login(user, (loginErr) => {
       if (loginErr) return next(loginErr);
-      req.flash('success', `Welcome, ${user.fullName.split(' ')[0]}! Your account is ready.`);
+      req.flash('success', `Welcome, ${firstName(user.fullName)}! Your account is ready.`);
       res.redirect('/');
     });
   } catch (err) {

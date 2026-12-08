@@ -13,16 +13,24 @@ body {
 
 main { flex: 1; }
 
-h1, h2, h3 { color: $text-dark; }
+// Headings: dark, weight 600 max (purple is reserved for buttons/links/badges)
+h1, h2, h3, h4, h5, h6 { color: $text-dark; font-weight: 600; }
 
-// Header bar
+// Header bar: white with dark links; purple only on hover/active
 .site-header {
-  background: $primary;
-  .navbar-brand,
-  .navbar-nav .nav-link {
-    color: #fff;
-    &:hover { color: rgba(#fff, 0.75); }
+  background: #fff;
+  border-bottom: 1px solid darken($footer-bg, 3%);
+  .navbar-brand {
+    color: $text-dark;
+    font-weight: 600;
+    &:hover { color: $primary; }
   }
+  .navbar-nav .nav-link {
+    color: $text-dark;
+    &:hover,
+    &.active { color: $primary; }
+  }
+  .navbar-text { color: $text-dark; }
 }
 
 // Footer bar
@@ -105,5 +113,152 @@ h1, h2, h3 { color: $text-dark; }
   box-shadow: 0 0 0 0.2rem rgba($primary, 0.25);
 }
 
-// Greeting text in the navbar
-.site-header .navbar-text { color: #fff; }
+// Brand logo image in the navbar
+.brand-mark { display: block; }
+
+// Two-line brand: clinic name with the blog name in small text underneath
+.brand-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+  .brand-name { font-weight: 600; }
+  .brand-tag {
+    font-size: 0.68rem;
+    font-weight: 400;
+    color: lighten($text-dark, 30%);
+  }
+}
+
+// Links that should use the site color instead of Bootstrap blue
+// (e.g. "Forgot Password?" and the form "Cancel" link)
+.site-link,
+.btn-link.link-muted {
+  color: $primary;
+  &:hover { color: darken($primary, 12%); }
+}
+
+// ---- Hero (home page): text left, photo right, light tinted background ----
+.hero {
+  background: lighten($footer-bg, 2%);
+  padding: 3.5rem 0;
+  .hero-title {
+    color: $text-dark;
+    font-weight: 600;
+    font-size: 2.4rem;
+  }
+  .hero-sub {
+    color: lighten($text-dark, 22%);
+    margin-bottom: 1.5rem;
+  }
+  .hero-photo {
+    width: 100%;
+    max-height: 340px;
+    object-fit: cover;
+    border-radius: 14px; // rounded corners, no overlay
+  }
+}
+
+// ---- Post cards ----
+.post-card {
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  &:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 20px rgba($text-dark, 0.15);
+  }
+}
+.post-card-img {
+  height: 160px;
+  object-fit: cover; // crop, never squash
+  object-position: center 25%; // keep faces (upper part of photos) visible
+}
+.card-meta { margin-top: auto; } // push meta + button to the bottom
+
+// Category badge (on cards and the post page)
+.badge-category {
+  background: $footer-bg;
+  color: $primary;
+  font-weight: 600;
+}
+
+// ---- Read More page ----
+.post-hero-img {
+  width: 100%;
+  max-height: 380px;
+  object-fit: cover;
+  object-position: center 25%; // keep faces (upper part of photos) visible
+  border-radius: 10px;
+}
+
+// Thumbnail of the current image on the edit form
+.post-form-thumb {
+  max-width: 220px;
+  border-radius: 8px;
+}
+
+// ---- Featured post card (home page): image left, text right ----
+.featured-card {
+  border: none;
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 2px 10px rgba($text-dark, 0.08);
+  .featured-img {
+    width: 100%;
+    height: 100%;
+    min-height: 220px;
+    max-height: 320px; // keep the featured card compact
+    object-fit: cover;
+    object-position: center 25%; // keep faces (upper part of photos) visible
+  }
+}
+
+// "Featured" tag next to the category badge
+.badge-featured {
+  background: $primary;
+  color: #fff;
+  font-weight: 600;
+}
+
+// ---- Plain facts strip (home page) ----
+.facts-strip {
+  background: lighten($footer-bg, 2%);
+  border-radius: 10px;
+  padding: 1.75rem 1rem;
+  .facts-item h5 { margin-bottom: 0; }
+  // thin separators between the three facts on wider screens
+  @media (min-width: 768px) {
+    .facts-item + .facts-item { border-left: 1px solid darken($footer-bg, 6%); }
+  }
+}
+
+// ---- About page: initials avatars ----
+.avatar-circle {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background: $primary;
+  color: #fff;
+  font-weight: 600;
+  font-size: 1.4rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 1rem;
+}
+
+// ---- Footer (three columns + bottom bar) ----
+.site-footer {
+  text-align: left; // override the old centered style
+  a { color: $primary; }
+  .footer-heading {
+    color: $text-dark;
+    font-weight: 600;
+  }
+  .footer-social a {
+    color: $primary;
+    &:hover { color: darken($primary, 12%); }
+  }
+  .footer-bottom {
+    background: darken($footer-bg, 4%);
+    text-align: center;
+  }
+}

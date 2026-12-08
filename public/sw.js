@@ -4,7 +4,7 @@
 //   - CSS/JS/images: try the network (and refresh the cache), fall back to cache
 // Network-first means visitors always get the newest files when online.
 
-const CACHE_NAME = 'clinic-blog-v2'; // bump this to make browsers drop old caches
+const CACHE_NAME = 'clinic-blog-v4'; // bump this to make browsers drop old caches
 
 // Core files to cache when the service worker installs
 const CORE_ASSETS = [
@@ -14,6 +14,9 @@ const CORE_ASSETS = [
   '/vendor/bootstrap/css/bootstrap.min.css',
   '/vendor/bootstrap/js/bootstrap.bundle.min.js',
   '/vendor/jquery/jquery.min.js',
+  '/images/logo.svg',
+  '/images/logo-mark.svg',
+  '/favicon.svg',
   '/images/icons/icon-192.png',
   '/images/icons/icon-512.png'
 ];

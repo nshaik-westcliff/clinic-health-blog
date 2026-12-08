@@ -1,3 +1,44 @@
-footer.site-footer
-  .container
-    p.mb-0 Contact: (555) 123-4567 | info@clinichealthblog.com | © 2026 Clinic Health Blog
+//- Footer: three columns (stack on mobile) + bottom copyright bar.
+footer.site-footer.mt-auto
+  .container.py-4
+    .row
+      //- Column 1: about + logo
+      .col-md-4.mb-3
+        //- Same two-line brand as the navbar: blog first, clinic second
+        .d-flex.align-items-center.mb-2
+          img.brand-mark.mr-2(src='/images/logo-mark.svg', alt='Clinic Health Blog logo', width='34', height='34')
+          span.brand-text
+            span.brand-name Clinic Health Blog
+            small.brand-tag by Willow Creek Clinic
+        p.small.mb-0
+          | Willow Creek Clinic is a neighborhood practice sharing trustworthy,
+          | easy-to-read health tips and practice news on the Clinic Health Blog.
+      //- Column 2: quick links
+      .col-md-4.mb-3
+        h6.footer-heading Quick links
+        ul.list-unstyled.small.mb-0
+          li: a(href='/') Home
+          li: a(href='/blog') Blog
+          li: a(href='/about') About
+          li: a(href='/contact') Contact
+      //- Column 3: contact + hours + social icons
+      .col-md-4.mb-3
+        h6.footer-heading Contact &amp; hours
+        p.small.mb-1 (555) 123-4567 · hello@willowcreekclinic.com
+        p.small.mb-2 Mon–Fri 8am–6pm · Sat 9am–1pm
+        //- Simple inline SVG social icons (no icon-font CDN)
+        .footer-social
+          a.mr-2(href='#', aria-label='Facebook')
+            svg(width='20', height='20', viewBox='0 0 24 24', fill='currentColor', aria-hidden='true')
+              path(d='M13.5 22v-8h2.7l.4-3.2h-3.1V8.7c0-.9.3-1.6 1.7-1.6h1.5V4.2c-.3 0-1.2-.1-2.3-.1-2.3 0-3.9 1.4-3.9 4v2.7H7.8V14h2.7v8h3z')
+          a.mr-2(href='#', aria-label='X (Twitter)')
+            svg(width='20', height='20', viewBox='0 0 24 24', fill='currentColor', aria-hidden='true')
+              path(d='M17.8 3h3l-6.6 7.6L22 21h-6.1l-4.8-6.3L5.6 21h-3l7.1-8.1L2 3h6.3l4.3 5.7L17.8 3zm-1.1 16h1.7L7.4 4.7H5.6L16.7 19z')
+          a(href='#', aria-label='Instagram')
+            svg(width='20', height='20', viewBox='0 0 24 24', fill='none', stroke='currentColor', stroke-width='2', aria-hidden='true')
+              rect(x='3', y='3', width='18', height='18', rx='5')
+              circle(cx='12', cy='12', r='4')
+              circle(cx='17.2', cy='6.8', r='1', fill='currentColor', stroke='none')
+  //- Bottom bar
+  .footer-bottom.text-center.py-2
+    small © 2026 Willow Creek Clinic

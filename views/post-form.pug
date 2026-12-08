@@ -1,0 +1,43 @@
+//- Shared form for New Post AND Edit Post (staff only).
+//- The route passes: heading, action, values, errors, categories, currentImage.
+extends layouts/layout
+
+block content
+  nav(aria-label='breadcrumb')
+    ol.breadcrumb
+      li.breadcrumb-item: a(href='/') Home
+      li.breadcrumb-item.active(aria-current='page')= heading
+
+  h1.mb-4= heading
+
+  //- Validation errors from express-validator + any upload error
+  if errors && errors.length
+    .alert.alert-danger
+      ul.mb-0
+        each err in errors
+          li= err.msg
+
+  //- enctype is required so the optional image file is sent with the form
+  form.post-form(action=action, method='POST', enctype='multipart/form-data')
+    .form-group
+      label(for='postTitle') Title
+      input#postTitle.form-control(type='text', name='title', maxlength='150', value=values.title || '', required)
+    .form-group
+      label(for='postCategory') Category
+      select#postCategory.form-control(name='category', required)
+        each cat in categories
+          option(value=cat, selected=values.category === cat)= cat
+    .form-group
+      label(for='postContent') Content
+      textarea#postContent.form-control(name='content', rows='8', required)= values.content || ''
+      small.form-text.text-muted At least 20 characters.
+    .form-group
+      label(for='postImage') Image (optional)
+      if currentImage
+        .mb-2
+          img.post-form-thumb(src=currentImage, alt='Current post image')
+          small.form-text.text-muted Current image — choose a new file to replace it.
+      input#postImage.form-control-file(type='file', name='image', accept='image/jpeg,image/png,image/webp')
+      small.form-text.text-muted JPG, PNG or WebP, max 2 MB.
+    button.btn.btn-primary(type='submit')= heading === 'Edit Post' ? 'Save Changes' : 'Publish Post'
+    a.btn.btn-link.link-muted(href='/') Cancel

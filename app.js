@@ -53,11 +53,16 @@ app.use(passport.initialize());
 app.use(passport.session()); // reads the user from the session on every request
 app.use(flash());
 
-// Make the logged-in user and any flash messages available to every Pug view
+// Make the logged-in user, flash messages, and formatting helpers
+// (reading time, dates, first names) available to every Pug view
+const format = require('./utils/format');
 app.use((req, res, next) => {
   res.locals.user = req.user || null;
   res.locals.successMessages = req.flash('success');
   res.locals.errorMessages = req.flash('error');
+  res.locals.readingTime = format.readingTime;
+  res.locals.formatDate = format.formatDate;
+  res.locals.firstName = format.firstName;
   next();
 });
 
