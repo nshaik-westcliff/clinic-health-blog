@@ -31,15 +31,16 @@ async function pageOfPosts(filter) {
   return { posts, hasMore: total > posts.length };
 }
 
-// GET / — home page: hero + latest 6 posts, optional category filter
+// GET / — home page: hero + the newest post as a featured card
 router.get('/', async (req, res, next) => {
   try {
-    const { category, filter } = buildFilter(req);
-    const { posts, hasMore } = await pageOfPosts(filter);
+    const featured = await Post.findOne()
+      .sort({ createdAt: -1 })
+      .populate('author', 'fullName');
     res.render('index', {
       title: 'Home',
       description: 'Trusted health tips and announcements from your clinic team.',
-      posts, category, hasMore
+      featured
     });
   } catch (err) {
     next(err); // pass errors to the error handler in app.js

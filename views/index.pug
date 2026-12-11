@@ -1,6 +1,6 @@
-//- Home page: split hero, featured post, 3-column grid, plain facts strip.
+//- Home page: split hero, featured post, plain facts strip.
+//- The full post grid (search, filter, Load More) lives on /blog.
 extends layouts/layout
-include mixins/post-card
 
 //- Hero: text left, photo right, light tinted background (no overlay)
 block fullwidth
@@ -17,19 +17,8 @@ block fullwidth
 block content
   h2.mb-2 Latest from the Clinic Health Blog
 
-  //- Category filter. Spacing comes from the mr-1/mx-1 margins —
-  //- plain-text spaces at the end of Pug lines get trimmed away.
-  p.filter-links
-    span.mr-1 Filter:
-    a(href='/', class=!category ? 'active' : '') All
-    span.mx-1 |
-    a(href='/?category=Health Tip', class=category === 'Health Tip' ? 'active' : '') Health Tips
-    span.mx-1 |
-    a(href='/?category=Announcement', class=category === 'Announcement' ? 'active' : '') Announcements
-
-  if posts.length
+  if featured
     //- Featured: the newest post as one large horizontal card (image left)
-    - var featured = posts[0]
     .card.featured-card.mb-4
       .row.no-gutters
         .col-md-5
@@ -48,24 +37,9 @@ block content
               | #{formatDate(featured.createdAt)} · #{firstName(featured.author && featured.author.fullName)} · #{readingTime(featured.content)} min read
             a.btn.btn-primary.mt-auto.align-self-start(href='/posts/' + featured._id, aria-label='Read more: ' + featured.title) Read More
 
-    //- The rest in the usual 3-column grid (#postList is where main.js appends)
-    .row#postList
-      each post in posts.slice(1)
-        +postCard(post)
+    a.btn.btn-outline-primary(href='/blog') View all posts
   else
     p No posts yet.
-    .row#postList
-
-  //- Load More: main.js reads the data attributes to ask /api/posts for the next page.
-  //- data-skip counts ALL posts shown so far (featured + grid).
-  .text-right
-    button#loadMore.btn.btn-outline-primary(
-      type='button',
-      data-skip=posts.length,
-      data-category=category || '',
-      data-q='',
-      style=hasMore ? '' : 'display:none'
-    ) Load More
 
   //- Three plain facts about the practice (no icons, just quiet confidence)
   section.facts-strip.mt-5(aria-label='About the practice')

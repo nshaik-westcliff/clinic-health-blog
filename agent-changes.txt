@@ -1,0 +1,35 @@
+Agent changes — 2026-12-11
+Task: Home page no longer repeats the Blog page (featured post only).
+No git commands were run. Review the files below, then screenshot / and /blog.
+
+=== views/index.pug ===
+- Removed: category filter links (Filter: All | Health Tips | Announcements)
+- Removed: 3-column post grid (#postList) and the postCard mixin include
+- Removed: Ajax "Load More" button (#loadMore)
+- Kept: hero section and the 3-facts strip, unchanged
+- Kept: Featured card design exactly as before (image left, badges,
+  meta line, Read More button) — it now reads from a `featured` variable
+  passed by the route instead of `posts[0]`
+- Added: "View all posts" button (btn-outline-primary) under the
+  Featured card, linking to /blog
+- If there are no posts at all, the page still shows "No posts yet."
+
+=== routes/index.js ===
+- GET / now fetches only the single newest post:
+    Post.findOne().sort({ createdAt: -1 }).populate('author', 'fullName')
+  and renders index with { title, description, featured }.
+- No longer passes posts/category/hasMore to the home view, and no
+  longer calls buildFilter/pageOfPosts for home.
+- buildFilter() and pageOfPosts() are still used by GET /blog, so they stay.
+- GET /blog and GET /about untouched.
+
+=== public/js/main.js ===
+- Unchanged. The Load More code only runs when #loadMore and #postList
+  exist on the page, so it is simply inert on Home and keeps working on /blog.
+
+=== test/app.test.js ===
+- Unchanged. No test asserted on the home grid or Load More button;
+  'GET / returns 200' still covers the new home route.
+
+=== Test run ===
+npm test → 14 passed, 14 total (Jest, MongoDB connected locally).
