@@ -75,6 +75,7 @@ app.use('/', require('./routes/index'));   // home + blog pages
 app.use('/', require('./routes/auth'));    // login / signup / logout
 app.use('/posts', require('./routes/posts')); // new post + read-more page
 app.use('/api', require('./routes/api'));  // JSON endpoints for Ajax
+app.use('/contact', require('./routes/contact')); // contact page
 
 // ---- 404 and error handling ----
 // Anything that reached this point matched no route above

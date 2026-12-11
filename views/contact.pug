@@ -1,0 +1,77 @@
+//- Contact page: breadcrumb, intro, bordered form card on the left,
+//- bordered clinic-details card on the right.
+extends layouts/layout
+
+//- Re-usable form field. Shows the typed value again and a Bootstrap
+//- error message if the server sends back `errors` (express-validator
+//- mapped() shape: { fieldName: { msg: '...' } }) and `values`.
+mixin field(id, label, type)
+  .form-group
+    label(for=id)= label
+    input.form-control(
+      id=id,
+      type=type,
+      name=id,
+      value=(values && values[id]) || '',
+      class=(errors && errors[id] ? 'is-invalid' : ''),
+      required
+    )
+    if errors && errors[id]
+      .invalid-feedback= errors[id].msg
+
+block content
+  nav(aria-label='breadcrumb')
+    ol.breadcrumb
+      li.breadcrumb-item
+        a(href='/') Home
+      li.breadcrumb-item.active(aria-current='page') Contact
+
+  h1.mb-2 Contact Us
+  p.lead.mb-4 Have a question or want to book a visit? Call us or leave a message.
+
+  .row
+    //- Left: bordered card around the form
+    .col-lg-7.mb-4
+      .card.h-100
+        .card-body
+          h2.h5.border-bottom.pb-2.mb-3 Send Us a Message
+          form(action='/contact', method='POST')
+            +field('fullName', 'Full Name', 'text')
+            +field('email', 'Email', 'email')
+            +field('subject', 'Subject', 'text')
+
+            .form-group
+              label(for='message') Message
+              textarea#message.form-control(
+                name='message',
+                rows='6',
+                class=(errors && errors.message ? 'is-invalid' : ''),
+                required
+              )= (values && values.message) || ''
+              if errors && errors.message
+                .invalid-feedback= errors.message.msg
+
+            button.btn.btn-primary(type='submit') Send
+
+    //- Right: bordered card around the clinic details
+    .col-lg-5.mb-4
+      .card.h-100
+        .card-body
+          h2.h5.border-bottom.pb-2.mb-3 Willow Creek Clinic
+          address.mb-3
+            | 123 Wellness Way, Suite 100
+            br
+            | Irvine, CA 92618 (placeholder)
+          p.mb-1
+            strong Phone:
+            |  (555) 123-4567
+          p.mb-1
+            strong Email:
+            |  hello@willowcreekclinic.com
+          p.mt-3.mb-1
+            strong Hours
+          ul.list-unstyled
+            li Mon-Fri: 8:00 am - 6:00 pm
+            li Sat: 9:00 am - 1:00 pm
+            li Sun: Closed
+          p.small.text-muted.mb-0 For emergencies, call your local emergency number. Do not use this form.
