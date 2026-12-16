@@ -1,0 +1,19 @@
+//- Shown right after a valid appointment request is saved.
+//- firstName() and formatDate() come from app.js (available in every view).
+extends layouts/layout
+
+block content
+  nav(aria-label='breadcrumb')
+    ol.breadcrumb
+      li.breadcrumb-item
+        a(href='/') Home
+      li.breadcrumb-item
+        a(href='/appointments') Book Appointment
+      li.breadcrumb-item.active(aria-current='page') Confirmation
+
+  .card
+    .card-body.text-center.py-5
+      h1.h3.mb-3 Thanks, #{firstName(appointment.name)}!
+      p.lead.mb-1 We'll confirm your visit on #{formatDate(appointment.date)} at #{appointment.timeSlot}.
+      p.text-muted Our front desk will contact you at #{appointment.email} to confirm.
+      a.btn.btn-primary.mt-3(href='/') Back to Home

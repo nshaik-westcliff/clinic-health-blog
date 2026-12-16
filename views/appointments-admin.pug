@@ -1,0 +1,38 @@
+//- Staff-only list of every appointment request, newest first.
+//- The route is protected with ensureLoggedIn (like the New Post page).
+extends layouts/layout
+
+block content
+  nav(aria-label='breadcrumb')
+    ol.breadcrumb
+      li.breadcrumb-item
+        a(href='/') Home
+      li.breadcrumb-item.active(aria-current='page') Appointment Requests
+
+  h1.mb-2 Appointment Requests
+  p.lead.mb-4 All requests sent through the Book Appointment form, newest first.
+
+  if appointments.length
+    .table-responsive
+      table.table.table-striped.table-bordered
+        thead.thead-light
+          tr
+            th Name
+            th Email
+            th Phone
+            th Date
+            th Time
+            th Reason
+            th Requested
+        tbody
+          each appt in appointments
+            tr
+              td= appt.name
+              td= appt.email
+              td= appt.phone
+              td= formatDate(appt.date)
+              td= appt.timeSlot
+              td= appt.reason
+              td= formatDate(appt.createdAt)
+  else
+    p.text-muted No appointment requests yet.

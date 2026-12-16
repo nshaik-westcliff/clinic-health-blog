@@ -18,6 +18,7 @@ const app = require('../app');
 const Post = require('../models/Post');
 const User = require('../models/User');
 const Contact = require('../models/Contact');
+const Appointment = require('../models/Appointment');
 
 // The first request is slow (database connect + view compile), so allow 15s
 jest.setTimeout(15000);
@@ -299,6 +300,110 @@ describe('Clinic Health Blog', () => {
       const saved = await Contact.findOne({ email });
       expect(saved).not.toBeNull();
       expect(saved.name).toBe('Jane Doe');
+    });
+  });
+
+  describe('Appointments page', () => {
+    // Unique email so repeated test runs never collide with real data
+    const email = `appointment-test-${Date.now()}@example.com`;
+
+    // Turn a Date into the "YYYY-MM-DD" string an <input type="date"> sends
+    const toInputDate = (d) => {
+      const pad = (n) => String(n).padStart(2, '0');
+      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+    };
+
+    // Dates relative to today so the tests keep working on any day:
+    // next Monday is always in the future and never a Sunday.
+    const nextMonday = new Date();
+    nextMonday.setDate(nextMonday.getDate() + (((8 - nextMonday.getDay()) % 7) || 7));
+    const nextSunday = new Date();
+    nextSunday.setDate(nextSunday.getDate() + ((7 - nextSunday.getDay()) || 7));
+    const yesterday = new Date();
+    yesterday.setDate(yesterday.getDate() - 1);
+
+    const validForm = {
+      name: 'Alex Johnson',
+      email,
+      phone: '(555) 123-4567',
+      date: toInputDate(nextMonday),
+      timeSlot: '10:00 AM',
+      reason: 'Annual check-up and a question about flu shots.'
+    };
+
+    // Send the form like a browser does
+    const submit = (data) => request(app).post('/appointments').type('form').send(data);
+
+    // Remove any requests these tests saved
+    afterEach(async () => {
+      await Appointment.deleteMany({ email });
+    });
+
+    test('GET /appointments returns 200 with the form fields', async () => {
+      const res = await request(app).get('/appointments');
+      expect(res.status).toBe(200);
+      ['name', 'email', 'phone', 'date', 'timeSlot', 'reason'].forEach((field) => {
+        expect(res.text).toContain(`name="${field}"`);
+      });
+    });
+
+    test('POST /appointments with an empty form returns 422 and the required messages', async () => {
+      const res = await submit({});
+      expect(res.status).toBe(422);
+      expect(res.text).toContain('Full name is required.');
+      expect(res.text).toContain('Email is required.');
+      expect(res.text).toContain('Phone number is required.');
+      expect(res.text).toContain('Preferred date is required.');
+      expect(res.text).toContain('Time slot is required.');
+      expect(res.text).toContain('Reason for visit is required.');
+    });
+
+    test('rejects a date in the past and does not save it', async () => {
+      const res = await submit({ ...validForm, date: toInputDate(yesterday) });
+      expect(res.status).toBe(422);
+      expect(res.text).toContain('The date cannot be in the past.');
+      expect(await Appointment.countDocuments({ email })).toBe(0);
+    });
+
+    test('rejects a Sunday (clinic closed)', async () => {
+      const res = await submit({ ...validForm, date: toInputDate(nextSunday) });
+      expect(res.status).toBe(422);
+      expect(res.text).toContain('The clinic is closed on Sundays.');
+      expect(await Appointment.countDocuments({ email })).toBe(0);
+    });
+
+    test('rejects an afternoon slot on a Saturday', async () => {
+      const nextSaturday = new Date(nextSunday);
+      nextSaturday.setDate(nextSunday.getDate() + 6); // Sunday + 6 days = Saturday
+      const res = await submit({ ...validForm, date: toInputDate(nextSaturday), timeSlot: '3:00 PM' });
+      expect(res.status).toBe(422);
+      expect(res.text).toContain('On Saturdays we are open 9:00 am to 1:00 pm.');
+    });
+
+    test('keeps what the user typed when there are errors', async () => {
+      const res = await submit({ ...validForm, email: 'not-an-email' });
+      expect(res.status).toBe(422);
+      expect(res.text).toContain('Alex Johnson');
+      expect(res.text).toContain('(555) 123-4567');
+    });
+
+    test('saves a valid request and shows the confirmation page', async () => {
+      const res = await submit(validForm);
+      expect(res.status).toBe(200);
+      expect(res.text).toContain('Thanks, Alex!');
+      expect(res.text).toContain('10:00 AM');
+
+      const saved = await Appointment.findOne({ email });
+      expect(saved).not.toBeNull();
+      expect(saved.name).toBe('Alex Johnson');
+      expect(saved.timeSlot).toBe('10:00 AM');
+      expect(saved.date.getDay()).toBe(1); // stored as the Monday that was picked
+    });
+
+    test('GET /appointments/admin redirects to /login when logged out', async () => {
+      const res = await request(app).get('/appointments/admin');
+      expect(res.status).toBe(302);
+      expect(res.headers.location).toContain('/login');
     });
   });
 

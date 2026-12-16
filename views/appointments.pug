@@ -1,0 +1,83 @@
+//- Book Appointment page: breadcrumb, intro, bordered form card on the left,
+//- bordered clinic-hours card on the right (same layout as contact.pug).
+extends layouts/layout
+
+//- Re-usable form field. Shows the typed value again and a Bootstrap
+//- error message if the server sends back `errors` (express-validator
+//- mapped() shape: { fieldName: { msg: '...' } }) and `values`.
+mixin field(id, label, type)
+  .form-group
+    label(for=id)= label
+    input.form-control(
+      id=id,
+      type=type,
+      name=id,
+      value=(values && values[id]) || '',
+      class=(errors && errors[id] ? 'is-invalid' : ''),
+      required
+    )
+    if errors && errors[id]
+      .invalid-feedback= errors[id].msg
+
+block content
+  nav(aria-label='breadcrumb')
+    ol.breadcrumb
+      li.breadcrumb-item
+        a(href='/') Home
+      li.breadcrumb-item.active(aria-current='page') Book Appointment
+
+  h1.mb-2 Book an Appointment
+  p.lead.mb-4 Pick a day and time that works for you and we'll confirm your visit.
+
+  .row
+    //- Left: bordered card around the form
+    .col-lg-7.mb-4
+      .card.h-100
+        .card-body
+          h2.h5.border-bottom.pb-2.mb-3 Request a Visit
+          form(action='/appointments', method='POST')
+            +field('name', 'Full Name', 'text')
+            +field('email', 'Email', 'email')
+            +field('phone', 'Phone', 'tel')
+            +field('date', 'Preferred Date', 'date')
+
+            .form-group
+              label(for='timeSlot') Time Slot
+              select#timeSlot.form-control(
+                name='timeSlot',
+                class=(errors && errors.timeSlot ? 'is-invalid' : ''),
+                required
+              )
+                option(value='', selected=!(values && values.timeSlot)) Choose a time...
+                each slot in timeSlots
+                  option(value=slot, selected=(values && values.timeSlot === slot))= slot
+              small.form-text.text-muted On Saturdays we only take morning slots (9:00 am - 1:00 pm).
+              if errors && errors.timeSlot
+                .invalid-feedback= errors.timeSlot.msg
+
+            .form-group
+              label(for='reason') Reason for Visit
+              textarea#reason.form-control(
+                name='reason',
+                rows='4',
+                class=(errors && errors.reason ? 'is-invalid' : ''),
+                required
+              )= (values && values.reason) || ''
+              if errors && errors.reason
+                .invalid-feedback= errors.reason.msg
+
+            button.btn.btn-primary(type='submit') Request Appointment
+
+    //- Right: bordered card with the clinic hours
+    .col-lg-5.mb-4
+      .card.h-100
+        .card-body
+          h2.h5.border-bottom.pb-2.mb-3 Clinic Hours
+          ul.list-unstyled
+            li Mon-Fri: 8:00 am - 6:00 pm
+            li Sat: 9:00 am - 1:00 pm
+            li Sun: Closed
+          p.mb-1
+            strong Phone:
+            |  (555) 123-4567
+          p.small.text-muted.mb-0 This form sends a request; our front desk will call or email you to confirm the exact time. For emergencies, call your local emergency number.

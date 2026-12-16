@@ -20,6 +20,7 @@ header.site-header
         if user
           //- Logged in: staff links + greeting + logout
           li.nav-item: a.nav-link(href='/posts/new') New Post
+          li.nav-item: a.nav-link(href='/appointments/admin') Appointments
           li.nav-item: span.navbar-text.mx-md-2 Hi, #{firstName(user.fullName)}
           li.nav-item.mr-md-2
             //- Logout must be a POST (it changes state), so it is a tiny form
@@ -27,6 +28,6 @@ header.site-header
               button.btn.btn-sm.btn-outline-primary(type='submit') Logout
         else
           li.nav-item: a.nav-link(href='/login') Login
-        //- Small call-to-action, goes to the Contact page
+        //- Small call-to-action, goes to the Book Appointment page
         li.nav-item.ml-md-2
-          a.btn.btn-primary.btn-sm.btn-book(href='/contact') Book Appointment
+          a.btn.btn-primary.btn-sm.btn-book(href='/appointments') Book Appointment
